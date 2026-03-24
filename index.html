@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Festify – Plan. Manage. Celebrate.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="auth-container">
+    <div class="brand-logo">
+      <span class="logo-icon">🎊</span>
+      <h1 class="brand-name">Festify</h1>
+    </div>
+    <p class="brand-tagline">Plan. Manage. Celebrate.</p>
+
+    <!-- Role Tabs -->
+    <div class="role-tabs">
+      <button class="role-tab active" id="userTab" onclick="switchRole('user')">👤 User</button>
+      <button class="role-tab" id="managerTab" onclick="switchRole('manager')">🏢 Manager</button>
+    </div>
+    <p class="role-desc" id="roleDesc">Login as a customer to book events</p>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm" class="auth-form">
+      <div class="input-group">
+        <span class="input-icon">📧</span>
+        <input type="email" id="email" placeholder="Email Address">
+      </div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="password" placeholder="Password">
+        <button class="eye-btn" onclick="togglePass('password',this)" type="button">👁️</button>
+      </div>
+      <button class="primary-btn" onclick="login()">
+        <span id="loginBtnText">Login as User</span>
+        <span class="btn-arrow">→</span>
+      </button>
+      <div class="create-account-box">
+        <p>New User? <a href="#" onclick="showRegister();return false;">Create Account</a></p>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" class="auth-form hidden">
+      <div class="input-group">
+        <span class="input-icon">👤</span>
+        <input type="text" id="name" placeholder="Full Name">
+      </div>
+      <div class="input-group">
+        <span class="input-icon">📧</span>
+        <input type="email" id="regEmail" placeholder="Email Address">
+      </div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="regPassword" placeholder="Create Password">
+        <button class="eye-btn" onclick="togglePass('regPassword',this)" type="button">👁️</button>
+      </div>
+      <div class="input-group" id="businessFieldWrap" style="display:none;">
+        <span class="input-icon">🏢</span>
+        <input type="text" id="businessName" placeholder="Business / Company Name">
+      </div>
+      <button class="primary-btn" onclick="register()">
+        <span id="regBtnText">Create Account</span>
+        <span class="btn-arrow">🎉</span>
+      </button>
+      <div class="create-account-box">
+        <p>Already have account? <a href="#" onclick="showLogin();return false;">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="script.js"></script>
+  <script>
+    window.selectedRole = 'user';
+
+    function switchRole(role) {
+      window.selectedRole = role;
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(role==='user'?'userTab':'managerTab').classList.add('active');
+      document.getElementById('roleDesc').textContent = role==='user'
+        ? 'Login as a customer to book events'
+        : 'Login as a manager to create & manage events';
+      document.getElementById('loginBtnText').textContent = role==='user' ? 'Login as User' : 'Login as Manager';
+      const bw = document.getElementById('businessFieldWrap');
+      if(bw) bw.style.display = (role==='manager' && !document.getElementById('loginForm').classList.contains('hidden')) ? '' : 'none';
+    }
+
+    function showRegister() {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('registerForm').classList.remove('hidden');
+      document.getElementById('regBtnText').textContent = window.selectedRole==='manager' ? 'Register as Manager' : 'Create Account';
+      const bw = document.getElementById('businessFieldWrap');
+      if(bw) bw.style.display = window.selectedRole==='manager' ? '' : 'none';
+    }
+
+    function showLogin() {
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+    }
+
+    function togglePass(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type==='password' ? 'text' : 'password';
+      btn.textContent = inp.type==='password' ? '👁️' : '🙈';
+    }
+  </script>
+</body>
+</html>

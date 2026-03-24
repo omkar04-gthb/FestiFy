@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Festify Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-body">
+<div class="orb orb1"></div><div class="orb orb2"></div>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-brand"><span>🎊</span><span class="brand-name-small">Festify</span></div>
+  <div class="top-right">
+    <button class="notif-btn" onclick="showSection('notifications')">🔔<span class="notif-badge">3</span></button>
+    <div class="user-avatar" onclick="showSection('account')"><span id="userInitial">U</span></div>
+  </div>
+</div>
+
+<div class="main-content">
+
+  <!-- HOME -->
+  <div id="category" class="section">
+    <div class="section-header">
+      <div><h2 class="section-title">Discover Events ✨</h2><p class="section-sub">Choose your perfect celebration</p></div>
+      <div class="search-bar"><span>🔍</span><input type="text" placeholder="Search..." onkeyup="filterCards(this.value)"></div>
+    </div>
+    <div class="filter-pills">
+      <button class="pill active" onclick="filterPill(this,'all')">All</button>
+      <button class="pill" onclick="filterPill(this,'personal')">Personal</button>
+      <button class="pill" onclick="filterPill(this,'corporate')">Corporate</button>
+      <button class="pill" onclick="filterPill(this,'festival')">Festival</button>
+      <button class="pill" onclick="filterPill(this,'kids')">Kids</button>
+      <button class="pill" onclick="filterPill(this,'social')">Social</button>
+    </div>
+    <div class="card-grid" id="eventGrid"></div>
+  </div>
+
+  <!-- WISHLIST -->
+  <div id="wishlist" class="section" style="display:none;">
+    <div class="section-header"><div><h2 class="section-title">Wishlist 💖</h2><p class="section-sub">Your saved events</p></div></div>
+    <div id="wishlistItems"></div>
+  </div>
+
+  <!-- CART -->
+  <div id="cart" class="section" style="display:none;">
+    <div class="section-header"><div><h2 class="section-title">My Cart 🛒</h2><p class="section-sub">Review selections</p></div></div>
+    <div id="cartItems"></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div id="orders" class="section" style="display:none;">
+    <div class="section-header"><div><h2 class="section-title">My Orders 📦</h2><p class="section-sub">Track your bookings</p></div></div>
+    <div id="ordersList"></div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div id="notifications" class="section" style="display:none;">
+    <div class="section-header"><div><h2 class="section-title">Notifications 🔔</h2></div></div>
+    <div class="notif-list">
+      <div class="notif-item unread"><div class="notif-dot"></div><div><p class="notif-title">🎉 Special Offer!</p><p class="notif-msg">Get 20% off on Wedding packages this weekend</p><p class="notif-time">2 hours ago</p></div></div>
+      <div class="notif-item unread"><div class="notif-dot"></div><div><p class="notif-title">🎊 New Event Added</p><p class="notif-msg">Baby Shower packages now available in your city</p><p class="notif-time">5 hours ago</p></div></div>
+      <div class="notif-item unread"><div class="notif-dot"></div><div><p class="notif-title">🔥 Trending Now</p><p class="notif-msg">Holi Splash packages selling fast!</p><p class="notif-time">Yesterday</p></div></div>
+      <div class="notif-item"><div class="notif-dot read"></div><div><p class="notif-title">✅ Account Verified</p><p class="notif-msg">Your Festify account is fully verified</p><p class="notif-time">2 days ago</p></div></div>
+    </div>
+  </div>
+
+  <!-- ADD EVENT (Manager) -->
+  <div id="addEvent" class="section" style="display:none;">
+    <div class="section-header"><div><h2 class="section-title">Add New Event ➕</h2></div></div>
+    <div class="add-event-form">
+      <div class="input-group dark"><span class="input-icon">🎪</span><input type="text" id="newEventName" placeholder="Event Name"></div>
+      <div class="input-group dark"><span class="input-icon">📝</span><input type="text" id="newEventDesc" placeholder="Short Description"></div>
+      <div class="input-group dark"><span class="input-icon">💰</span><input type="number" id="newEventPrice" placeholder="Price (₹)"></div>
+      <div class="input-group dark"><span class="input-icon">🏷️</span><select id="newEventCategory"><option value="personal">Personal</option><option value="corporate">Corporate</option><option value="festival">Festival</option><option value="kids">Kids</option><option value="social">Social</option></select></div>
+      <div class="input-group dark"><span class="input-icon">🎭</span><input type="text" id="newEventEmoji" placeholder="Emoji (e.g. 🎉)"></div>
+      <button class="primary-btn" onclick="addNewEvent()"><span>Publish Event</span><span class="btn-arrow">🚀</span></button>
+    </div>
+    <div id="managerEventList" style="margin-top:28px;"></div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div id="account" class="section" style="display:none;">
+    <div class="section-header"><div><h2 class="section-title">My Account 👤</h2></div></div>
+    <div class="profile-card">
+      <div class="profile-avatar-big" id="profileAvatar">U</div>
+      <h3 id="profileEmail" class="profile-email">user@email.com</h3>
+      <p class="profile-badge" id="profileBadge">🌟 Festify User</p>
+    </div>
+    <div class="account-menu">
+      <div class="menu-item" onclick="showSection('orders')"><span>📦</span><span>My Orders</span><span>›</span></div>
+      <div class="menu-item" onclick="showSection('wishlist')"><span>💖</span><span>My Wishlist</span><span>›</span></div>
+      <div class="menu-item" onclick="showSection('notifications')"><span>🔔</span><span>Notifications</span><span>›</span></div>
+      <div class="menu-item danger" onclick="logout()"><span>🚪</span><span>Logout</span><span>›</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="showSection('category')" data-section="category"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></button>
+  <button class="nav-btn" onclick="showSection('wishlist')" data-section="wishlist"><span class="nav-icon">💖</span><span class="cart-count" id="wishlistCount" style="display:none">0</span><span class="nav-label">Saved</span></button>
+  <button class="nav-btn" onclick="showSection('cart')" data-section="cart"><span class="nav-icon">🛒</span><span class="cart-count" id="cartCount" style="display:none">0</span><span class="nav-label">Cart</span></button>
+  <button class="nav-btn" onclick="showSection('orders')" data-section="orders"><span class="nav-icon">📦</span><span class="nav-label">Orders</span></button>
+  <button class="nav-btn add-nav-btn" id="addNavBtn" onclick="showSection('addEvent')" data-section="addEvent" style="display:none;"><span class="nav-icon">➕</span><span class="nav-label">Add</span></button>
+  <button class="nav-btn" onclick="showSection('account')" data-section="account"><span class="nav-icon">👤</span><span class="nav-label">Account</span></button>
+</div>
+
+<!-- EVENT DETAIL MODAL -->
+<div class="event-modal" id="eventModal">
+  <div class="modal-overlay" onclick="closeModal()"></div>
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="payment-modal" id="paymentModal">
+  <div class="modal-overlay" onclick="closePayment()"></div>
+  <div class="payment-sheet" id="paymentSheet"></div>
+</div>
+
+<!-- GPS MODAL -->
+<div class="gps-modal" id="gpsModal">
+  <div class="modal-overlay" onclick="closeGPS()"></div>
+  <div class="gps-sheet">
+    <div class="gps-header">
+      <div>
+        <h3 class="gps-title">🗺️ Live Tracking</h3>
+        <p class="gps-event" id="gpsEventName">Event</p>
+      </div>
+      <button class="modal-close" onclick="closeGPS()" style="position:static;">✕</button>
+    </div>
+    <div class="gps-stats">
+      <div class="gps-stat"><p class="gps-stat-val" id="gpsETA">--</p><p class="gps-stat-label">ETA</p></div>
+      <div class="gps-stat"><p class="gps-stat-val" id="gpsDistance">--</p><p class="gps-stat-label">Distance</p></div>
+      <div class="gps-stat"><p class="gps-stat-val" id="gpsStatus">🚗 En Route</p><p class="gps-stat-label">Status</p></div>
+    </div>
+    <div id="gpsMapContainer" style="width:100%;height:300px;border-radius:16px;overflow:hidden;"></div>
+    <p class="gps-note">📡 Live animated tracking • Updates every second</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="script.js"></script>
+<script>
+// ===== ALL EVENT DATA =====
+const eventsDB = [
+  {key:'birthday',emoji:'🎂',name:'Birthday Bash',price:1999,category:'personal',bg:'linear-gradient(135deg,#ff6b9d,#ffd166)',sparkles:'🎈✨🎈',tags:['📸 Photo','🎵 DJ'],badge:'🔥 Popular',badgeClass:'',
+   desc:'Create unforgettable birthday memories with our premium packages.',rating:'4.9',reviews:'2.4k',duration:'4–6 Hours',guests:'Up to 100',
+   highlights:[{icon:'🎈',label:'Balloon Art',desc:'Custom themed balloon sculptures'},{icon:'🎂',label:'Designer Cake',desc:'3-tier custom cake'},{icon:'📸',label:'Photography',desc:'Professional DSLR photo+reel'},{icon:'🎵',label:'DJ System',desc:'High-quality sound & lighting'},{icon:'🎁',label:'Return Gifts',desc:'Goodies for all guests'},{icon:'🍽️',label:'Catering',desc:'Buffet for up to 100 guests'}],
+   gallery:['🎂','🎈','🎆','🎊','🎁','🍰','🎤','📸']},
+  {key:'wedding',emoji:'💍',name:'Dream Wedding',price:4999,category:'personal',bg:'linear-gradient(135deg,#c9a96e,#fff0d6)',sparkles:'💐🕊️💐',tags:['💐 Flowers','📸 Video'],badge:'💎 Premium',badgeClass:'premium',
+   desc:'Your dream wedding, flawlessly executed. Every moment crafted with love.',rating:'5.0',reviews:'1.8k',duration:'8–12 Hours',guests:'Up to 500',
+   highlights:[{icon:'💐',label:'Floral Decor',desc:'Fresh flowers – mandap to aisle'},{icon:'📸',label:'Photo+Video',desc:'Full day coverage by 2 teams'},{icon:'🎵',label:'Live Music',desc:'Shehnai + DJ for reception'},{icon:'🍽️',label:'Full Catering',desc:'Multi-cuisine 500 pax'},{icon:'💌',label:'Invitations',desc:'Premium card + digital invite'},{icon:'🚗',label:'Bridal Car',desc:'Luxury decorated car'}],
+   gallery:['💍','💐','🕊️','🥂','👗','💒','🌹','🎊']},
+  {key:'corporate',emoji:'🏢',name:'Corporate Meet',price:2999,category:'corporate',bg:'linear-gradient(135deg,#4e73df,#a5b4fc)',sparkles:'📊🤝📊',tags:['🎤 PA','🍽️ Catering'],badge:'💼 Business',badgeClass:'corporate',
+   desc:'Professional corporate events that leave lasting impressions.',rating:'4.8',reviews:'980',duration:'6–8 Hours',guests:'Up to 200',
+   highlights:[{icon:'🎤',label:'PA System',desc:'Wireless mics + speaker setup'},{icon:'📽️',label:'Projection',desc:'4K projector + LED display'},{icon:'☕',label:'Refreshments',desc:'All-day tea & snacks'},{icon:'🍽️',label:'Lunch Buffet',desc:'Corporate cuisine catering'},{icon:'📋',label:'Event Host',desc:'Dedicated coordinator'},{icon:'🖨️',label:'Branding',desc:'Roll-ups, banners & kits'}],
+   gallery:['🏢','🎤','📊','🤝','☕','🖥️','📋','🎯']},
+  {key:'festival',emoji:'🎆',name:'Festival Fiesta',price:2499,category:'festival',bg:'linear-gradient(135deg,#f59e0b,#fde68a)',sparkles:'🪔🎊🪔',tags:['🎆 Fireworks','🎭 Live'],badge:'🎪 Trending',badgeClass:'festival',
+   desc:'Celebrate culture and tradition with vibrant festival packages.',rating:'4.7',reviews:'1.2k',duration:'5–8 Hours',guests:'Up to 300',
+   highlights:[{icon:'🎆',label:'Fireworks',desc:'Grand aerial show'},{icon:'🎭',label:'Performers',desc:'Cultural dance & folk artists'},{icon:'🎵',label:'Live Music',desc:'Bollywood fusion band'},{icon:'🍛',label:'Food Stalls',desc:'Traditional cuisine counters'},{icon:'🪔',label:'Decoration',desc:'Themed festival decor'},{icon:'📸',label:'Photography',desc:'Event coverage & candids'}],
+   gallery:['🎆','🎭','🎵','🪔','🎊','🌟','🍛','🎨']},
+  {key:'babyshower',emoji:'👶',name:'Baby Shower',price:1499,category:'personal',bg:'linear-gradient(135deg,#a78bfa,#e9d5ff)',sparkles:'🍼🎀🍼',tags:['🎀 Decor','🎂 Cake'],badge:'✨ New',badgeClass:'new',
+   desc:'Welcome the little one with a beautiful baby shower.',rating:'4.9',reviews:'760',duration:'3–4 Hours',guests:'Up to 50',
+   highlights:[{icon:'🎀',label:'Theme Decor',desc:'Pink/Blue pastel decoration'},{icon:'🎂',label:'Custom Cake',desc:'Baby-themed fondant cake'},{icon:'🎮',label:'Fun Games',desc:'Baby shower party games'},{icon:'📸',label:'Photographer',desc:'Candid moments captured'},{icon:'🎁',label:'Gift Hampers',desc:'Curated baby gift sets'},{icon:'🍹',label:'Mocktail Bar',desc:'Refreshments & mocktails'}],
+   gallery:['👶','🍼','🎀','🌸','🎊','💜','🎈','🌷']},
+  {key:'conference',emoji:'🎤',name:'Conference Pro',price:3499,category:'corporate',bg:'linear-gradient(135deg,#10b981,#a7f3d0)',sparkles:'📡🖥️📡',tags:['📡 Live','🌐 WiFi'],badge:'📊 Pro',badgeClass:'corporate',
+   desc:'World-class conference setups for industry leaders.',rating:'4.8',reviews:'540',duration:'8–10 Hours',guests:'Up to 400',
+   highlights:[{icon:'🎤',label:'Wireless Mics',desc:'Lapel + handheld microphones'},{icon:'📡',label:'Live Stream',desc:'YouTube/Zoom broadcast'},{icon:'📽️',label:'LED Wall',desc:'Giant LED display wall'},{icon:'☕',label:'Refreshments',desc:'All-day breaks & meals'},{icon:'🗂️',label:'Welcome Kit',desc:'Branded conference folders'},{icon:'🌐',label:'High WiFi',desc:'200 Mbps event WiFi'}],
+   gallery:['🎤','📡','🖥️','📊','🤝','🎯','💼','🌐']},
+  {key:'diwali',emoji:'🪔',name:'Diwali Night',price:1999,category:'festival',bg:'linear-gradient(135deg,#f97316,#fef3c7)',sparkles:'✨🎆✨',tags:['🎆 Fireworks','🎨 Rangoli'],badge:'🪔 Diwali',badgeClass:'festival',
+   desc:'Light up the festival of lights with spectacular Diwali packages.',rating:'4.9',reviews:'1.5k',duration:'4–6 Hours',guests:'Up to 150',
+   highlights:[{icon:'🪔',label:'Diya Decor',desc:'700+ diya arrangement'},{icon:'🎆',label:'Phuljhadi',desc:'Sparklers & mini fireworks'},{icon:'🎨',label:'Rangoli',desc:'Professional rangoli artist'},{icon:'🍬',label:'Sweets',desc:'Mithai & dry fruit boxes'},{icon:'🎵',label:'Bhajans',desc:'Devotional live music'},{icon:'📸',label:'Photography',desc:'Diwali moments captured'}],
+   gallery:['🪔','🎆','🎨','🍬','✨','🌟','🏮','🎊']},
+  {key:'graduation',emoji:'🎓',name:'Graduation Gala',price:1799,category:'personal',bg:'linear-gradient(135deg,#6c3de8,#c4b5fd)',sparkles:'🥂📜🥂',tags:['📸 Booth','🎵 DJ'],badge:'🎓 Special',badgeClass:'new',
+   desc:'Celebrate your biggest academic achievement with a grand graduation party.',rating:'4.8',reviews:'430',duration:'4–5 Hours',guests:'Up to 80',
+   highlights:[{icon:'🎓',label:'Stage Setup',desc:'Graduation cap & gown stage'},{icon:'📸',label:'Photo Booth',desc:'Themed backdrop & props'},{icon:'🎂',label:'Custom Cake',desc:'Graduation cap design'},{icon:'🎵',label:'DJ Night',desc:'Party music all evening'},{icon:'🥂',label:'Toast Bar',desc:'Champagne + mocktail toast'},{icon:'🎁',label:'Mementos',desc:'Personalised gift for grad'}],
+   gallery:['🎓','📜','🥂','🎉','📸','🌟','🎵','🏅']},
+  {key:'kids',emoji:'🎠',name:'Kids Party',price:1299,category:'kids',bg:'linear-gradient(135deg,#38bdf8,#bfdbfe)',sparkles:'🧸🎪🧸',tags:['🤹 Magic','🎂 Cake'],badge:'🧒 Kids',badgeClass:'',
+   desc:'A wonderland of fun and magic for your little ones!',rating:'5.0',reviews:'890',duration:'3–4 Hours',guests:'Up to 60',
+   highlights:[{icon:'🤹',label:'Magic Show',desc:'Live magic + balloon art'},{icon:'🎠',label:'Rides',desc:'Mini carousel & bouncy castle'},{icon:'🎂',label:'Cartoon Cake',desc:'Character themed cake'},{icon:'🎨',label:'Face Paint',desc:'Professional face painting'},{icon:'🎁',label:'Goody Bags',desc:'Toys & candy for all kids'},{icon:'📸',label:'Photography',desc:'Candid fun moments'}],
+   gallery:['🎠','🎪','🧸','🎂','🤹','🎨','🎈','🎁']},
+  {key:'housewarming',emoji:'🏠',name:'House Warming',price:1599,category:'social',bg:'linear-gradient(135deg,#f59e0b,#fcd34d)',sparkles:'🌸🪴🌸',tags:['🪴 Decor','🍽️ Feast'],badge:'🏠 Home',badgeClass:'',
+   desc:'Welcome to your beautiful new home with a warm celebration.',rating:'4.7',reviews:'310',duration:'3–5 Hours',guests:'Up to 80',
+   highlights:[{icon:'🌸',label:'Floral Decor',desc:'Garlands & fresh flowers'},{icon:'🪴',label:'Plant Gifting',desc:'Lucky indoor plant sets'},{icon:'🍽️',label:'Grand Feast',desc:'Home-style catering spread'},{icon:'🪔',label:'Pooja Setup',desc:'Traditional griha pravesh'},{icon:'📸',label:'Photography',desc:'First memories in new home'},{icon:'🎁',label:'Hampers',desc:'Housewarming gift baskets'}],
+   gallery:['🏠','🌸','🪴','🍽️','🎊','🪔','🌺','🎁']},
+  {key:'cocktail',emoji:'🍹',name:'Cocktail Night',price:2199,category:'social',bg:'linear-gradient(135deg,#ec4899,#f9a8d4)',sparkles:'🌃🎶🌃',tags:['🎶 Music','🍸 Bar'],badge:'🍹 Social',badgeClass:'',
+   desc:'A stylish evening soirée with lounge vibes and signature drinks.',rating:'4.6',reviews:'270',duration:'4–6 Hours',guests:'Up to 120',
+   highlights:[{icon:'🍹',label:'Mixologist',desc:'Pro bartender + signature menu'},{icon:'🎶',label:'Live Music',desc:'Acoustic + Bollywood fusion'},{icon:'🌃',label:'Ambiance',desc:'Fairy lights & neon decor'},{icon:'🍽️',label:'Finger Food',desc:'Gourmet appetisers'},{icon:'📸',label:'Photography',desc:'Glam shots & candids'},{icon:'🪩',label:'Photo Booth',desc:'Disco ball backdrop booth'}],
+   gallery:['🍹','🌃','🎶','🪩','💃','🎊','🌟','🍸']},
+  {key:'holi',emoji:'🎨',name:'Holi Splash',price:1699,category:'festival',bg:'linear-gradient(135deg,#e879f9,#a3e635)',sparkles:'🌈💦🌈',tags:['🎨 Colors','💦 Water'],badge:'🎨 Holi',badgeClass:'festival',
+   desc:'Colours, music, water and pure madness!',rating:'4.9',reviews:'1.1k',duration:'4–5 Hours',guests:'Up to 200',
+   highlights:[{icon:'🎨',label:'Organic Colors',desc:'100% skin-safe Holi powder'},{icon:'💦',label:'Water Zone',desc:'Pichkari water play area'},{icon:'🎵',label:'DJ Trance',desc:'Holi beats non-stop DJ'},{icon:'🍭',label:'Thandai Bar',desc:'Traditional Holi drinks'},{icon:'📸',label:'Photo Booth',desc:'Colourful Holi backdrop'},{icon:'🧴',label:'Care Kits',desc:'Post-Holi skin care kits'}],
+   gallery:['🎨','💦','🌈','🎵','🍭','📸','🎊','🌟']},
+  {key:'anniversary',emoji:'❤️',name:'Anniversary Special',price:2299,category:'personal',bg:'linear-gradient(135deg,#ef4444,#fca5a5)',sparkles:'🌹🕯️🌹',tags:['🌹 Roses','🕯️ Candles'],badge:'❤️ Romance',badgeClass:'premium',
+   desc:'Celebrate love, every single year.',rating:'5.0',reviews:'640',duration:'3–4 Hours',guests:'Intimate 2–30',
+   highlights:[{icon:'🌹',label:'Rose Setup',desc:'500 red roses decoration'},{icon:'🕯️',label:'Candle Dinner',desc:'Romantic candlelight table'},{icon:'📸',label:'Couple Shoot',desc:'Professional couple photos'},{icon:'🎂',label:'Couple Cake',desc:'Custom anniversary cake'},{icon:'🎵',label:'Serenade',desc:'Guitarist for the evening'},{icon:'🎁',label:'Surprise Gift',desc:'Personalised keepsake box'}],
+   gallery:['❤️','🌹','🕯️','🥂','📸','💍','🎂','🎶']},
+  {key:'farewell',emoji:'🎒',name:'School Farewell',price:1399,category:'kids',bg:'linear-gradient(135deg,#34d399,#6ee7b7)',sparkles:'📚✏️📚',tags:['📸 Photo','🎵 Dance'],badge:'🎒 School',badgeClass:'new',
+   desc:'Send off your batch with memories to cherish forever.',rating:'4.8',reviews:'520',duration:'4–5 Hours',guests:'Up to 150',
+   highlights:[{icon:'📸',label:'Photo Wall',desc:'Memory photo collage wall'},{icon:'🎵',label:'Dance Night',desc:'Batch performance + DJ'},{icon:'📜',label:'Yearbook',desc:'Digital + printed yearbook'},{icon:'🏆',label:'Awards',desc:'Funny & special batch awards'},{icon:'🎂',label:'Batch Cake',desc:'School-themed farewell cake'},{icon:'🎁',label:'Mementos',desc:'Personalised farewell gifts'}],
+   gallery:['🎒','📚','✏️','📸','🎵','🏆','🎂','👨‍🎓']},
+  {key:'awards',emoji:'🏆',name:'Award Ceremony',price:3999,category:'corporate',bg:'linear-gradient(135deg,#f59e0b,#78350f)',sparkles:'⭐🎖️⭐',tags:['🏆 Trophy','🎤 Stage'],badge:'🏆 Elite',badgeClass:'corporate',
+   desc:'Recognise excellence with grandeur and world-class production.',rating:'4.9',reviews:'380',duration:'5–7 Hours',guests:'Up to 300',
+   highlights:[{icon:'🏆',label:'Trophies',desc:'Custom engraved trophies'},{icon:'🎤',label:'Grand Stage',desc:'LED backdrop main stage'},{icon:'📸',label:'Red Carpet',desc:'Red carpet photo walk'},{icon:'🎵',label:'Orchestra',desc:'Live background music'},{icon:'🍽️',label:'Gala Dinner',desc:'Fine dining experience'},{icon:'📡',label:'Live Stream',desc:'Online audience broadcast'}],
+   gallery:['🏆','⭐','🎖️','🎤','📸','🌟','🎵','🥂']},
+  {key:'kitty',emoji:'👑',name:'Kitty Party',price:999,category:'social',bg:'linear-gradient(135deg,#d946ef,#f0abfc)',sparkles:'💅🌸💅',tags:['🍰 Treats','🎮 Games'],badge:'👑 Ladies',badgeClass:'',
+   desc:'A glamorous ladies afternoon with great food and fun.',rating:'4.7',reviews:'210',duration:'2–3 Hours',guests:'Up to 30',
+   highlights:[{icon:'💅',label:'Pamper Zone',desc:'Mini spa & nail art station'},{icon:'🍰',label:'High Tea',desc:'Gourmet tea & dessert table'},{icon:'🎮',label:'Fun Games',desc:'Tambola, antakshari & more'},{icon:'📸',label:'Photo Booth',desc:'Glam selfie booth setup'},{icon:'🎁',label:'Lucky Draw',desc:'Exciting prize lucky draw'},{icon:'👑',label:'Best Dressed',desc:'Best dressed lady prize'}],
+   gallery:['👑','💅','🍰','🎮','📸','🎁','🌸','🥂']},
+];
+
+// Store event data for script.js access
+window._evData = {};
+eventsDB.forEach(ev => window._evData[ev.key] = ev);
+window._eventDataPrices = {};
+eventsDB.forEach(ev => window._eventDataPrices[ev.key] = ev.price);
+
+// ===== RENDER EVENT CARDS =====
+function renderEventCards() {
+  const grid = document.getElementById('eventGrid'); if(!grid) return;
+  grid.innerHTML = eventsDB.map((ev,i) => `
+    <div class="product-card" data-category="${ev.category}" data-name="${ev.name}"
+      onclick="openEventDetail('${ev.key}')"
+      style="animation-delay:${i*0.04}s">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="card-badge ${ev.badgeClass}">${ev.badge}</div>
+        <button class="heart-btn ${isWishlisted(ev.key)?'wishlisted':''}"
+          data-wishkey="${ev.key}"
+          onclick="event.stopPropagation();toggleWishlist('${ev.key}','${ev.name}',${ev.price},'${ev.emoji}',this)">
+          ${isWishlisted(ev.key)?'❤️':'🤍'}
+        </button>
+      </div>
+      <div class="card-img-wrap" style="background:${ev.bg}">
+        <span class="card-big-emoji">${ev.emoji}</span>
+        <div class="card-img-sparkles">${ev.sparkles}</div>
+      </div>
+      <h3 class="product-name">${ev.name}</h3>
+      <p class="product-desc">${ev.desc.substring(0,55)}...</p>
+      <div class="card-tags">${ev.tags.map(t=>`<span class="ctag">${t}</span>`).join('')}</div>
+      <div class="card-footer">
+        <span class="product-price">₹${ev.price.toLocaleString('en-IN')}</span>
+        <button class="add-to-cart" onclick="event.stopPropagation();addToCart('${ev.name}',${ev.price})">+ Cart</button>
+      </div>
+    </div>`).join('');
+}
+
+// ===== OPEN EVENT DETAIL =====
+window.openEventDetail = function(key) {
+  const ev = window._evData[key]; if(!ev) return;
+  const modal = document.getElementById('eventModal');
+  const content = document.getElementById('modalContent');
+  content.innerHTML = `
+    <div class="modal-hero" style="background:${ev.bg}">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-hero-emoji">${ev.emoji}</div>
+      <div class="modal-confetti" id="confetti"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title-row">
+        <div><h2 class="modal-title">${ev.name}</h2>
+          <div class="modal-rating">⭐ ${ev.rating} <span style="color:var(--text-muted)">(${ev.reviews} reviews)</span></div>
+        </div>
+        <span class="modal-price">₹${ev.price.toLocaleString('en-IN')}</span>
+      </div>
+      <div class="modal-meta">
+        <div class="meta-chip">⏱ ${ev.duration}</div>
+        <div class="meta-chip">👥 ${ev.guests}</div>
+        <button class="wishlist-modal-btn ${isWishlisted(key)?'wishlisted':''}"
+          data-wishkey="${key}"
+          onclick="toggleWishlist('${key}','${ev.name}',${ev.price},'${ev.emoji}',this)">
+          ${isWishlisted(key)?'❤️ Saved':'🤍 Save'}
+        </button>
+      </div>
+      <p class="modal-desc">${ev.desc}</p>
+      <h4 class="modal-section-title">🖼️ Event Gallery</h4>
+      <div class="modal-gallery">${ev.gallery.map((g,i)=>`<div class="gallery-item" style="animation-delay:${i*0.06}s">${g}</div>`).join('')}</div>
+      <h4 class="modal-section-title">✨ Package Highlights</h4>
+      <div class="modal-highlights">${ev.highlights.map((h,i)=>`
+        <div class="highlight-card" style="animation-delay:${i*0.07}s">
+          <div class="highlight-icon">${h.icon}</div>
+          <div><p class="highlight-label">${h.label}</p><p class="highlight-desc">${h.desc}</p></div>
+        </div>`).join('')}</div>
+      <button class="modal-add-btn" onclick="openPayment('${key}')">🛒 Book Now – ₹${ev.price.toLocaleString('en-IN')}</button>
+    </div>`;
+  modal.classList.add('open');
+  const conf = document.getElementById('confetti');
+  for(let i=0;i<22;i++){const c=document.createElement('div');c.className='confetti-piece';c.style.cssText=`left:${Math.random()*100}%;animation-delay:${Math.random()*1.5}s;background:${'#ff6b9d,#ffd166,#06d6a0,#118ab2,#fff,#f59e0b'.split(',')[Math.floor(Math.random()*6)]}`;conf.appendChild(c);}
+  setTimeout(()=>document.querySelectorAll('.gallery-item,.highlight-card').forEach(el=>{el.style.opacity='1';el.style.animation='popIn 0.4s ease forwards';}),300);
+};
+window.closeModal = function() { document.getElementById('eventModal').classList.remove('open'); };
+
+// ===== FILTER =====
+window.filterPill = function(btn,cat) {
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.product-card').forEach(c=>{
+    const show=cat==='all'||c.dataset.category===cat;
+    c.style.display=show?'':'none';
+    if(show) c.style.animation='popIn 0.3s ease forwards';
+  });
+};
+window.filterCards = function(v) {
+  v=v.toLowerCase();
+  document.querySelectorAll('.product-card').forEach(c=>{c.style.display=c.dataset.name.toLowerCase().includes(v)?'':'none';});
+};
+
+// ===== ADD EVENT (Manager) =====
+window.addNewEvent = function() {
+  const name=document.getElementById('newEventName').value.trim();
+  const desc=document.getElementById('newEventDesc').value.trim();
+  const price=parseInt(document.getElementById('newEventPrice').value);
+  const cat=document.getElementById('newEventCategory').value;
+  const emoji=document.getElementById('newEventEmoji').value.trim()||'🎪';
+  if(!name||!desc||!price){showToast('⚠️ Fill all fields!');return;}
+  const grid=document.getElementById('eventGrid');
+  const card=document.createElement('div');
+  card.className='product-card'; card.dataset.category=cat; card.dataset.name=name;
+  card.style.animation='popIn 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+  card.innerHTML=`<div class="card-badge new">✨ New</div>
+    <div class="card-img-wrap" style="background:linear-gradient(135deg,#6c3de8,#a78bfa)">
+      <span class="card-big-emoji">${emoji}</span><div class="card-img-sparkles">✨🎊✨</div></div>
+    <h3 class="product-name">${name}</h3><p class="product-desc">${desc}</p>
+    <div class="card-footer"><span class="product-price">₹${price.toLocaleString('en-IN')}</span>
+    <button class="add-to-cart" onclick="event.stopPropagation();addToCart('${name}',${price})">+ Cart</button></div>`;
+  grid.prepend(card);
+  const saved=JSON.parse(localStorage.getItem('managerEvents')||'[]');
+  saved.push({name,desc,price,cat,emoji}); localStorage.setItem('managerEvents',JSON.stringify(saved));
+  showToast(`🎉 "${name}" published!`); renderManagerList();
+  ['newEventName','newEventDesc','newEventPrice','newEventEmoji'].forEach(id=>document.getElementById(id).value='');
+};
+function renderManagerList() {
+  const list=document.getElementById('managerEventList'); if(!list) return;
+  const events=JSON.parse(localStorage.getItem('managerEvents')||'[]');
+  if(!events.length){list.innerHTML='';return;}
+  list.innerHTML=`<h4 style="color:white;margin-bottom:12px">Your Published Events</h4>`+
+    events.map((e,i)=>`<div class="manager-event-item"><span>${e.emoji} ${e.name}</span><span style="color:var(--accent)">₹${e.price}</span><button onclick="deleteManagerEvent(${i})" class="remove-btn" style="padding:4px 10px;font-size:11px">Delete</button></div>`).join('');
+}
+window.deleteManagerEvent = function(i) {
+  const s=JSON.parse(localStorage.getItem('managerEvents')||'[]'); s.splice(i,1);
+  localStorage.setItem('managerEvents',JSON.stringify(s)); renderManagerList(); showToast('🗑️ Event deleted');
+};
+
+// ===== ROLE UI =====
+function setupRoleUI() {
+  const role=localStorage.getItem('festifyRole')||'user';
+  const addBtn=document.getElementById('addNavBtn'); const badge=document.getElementById('profileBadge');
+  if(role==='manager'){if(addBtn)addBtn.style.display='';if(badge)badge.textContent='🏢 Event Manager';}
+  else{if(addBtn)addBtn.style.display='none';if(badge)badge.textContent='🌟 Festify User';}
+}
+
+document.addEventListener('DOMContentLoaded',()=>{ renderEventCards(); setupRoleUI(); renderManagerList(); });
+</script>
+</body>
+</html>
